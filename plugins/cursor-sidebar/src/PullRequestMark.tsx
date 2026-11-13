@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import type { PluginSidebarPullRequest } from "@get-bb/plugin-sdk/app";
+import { Icon } from "@/components/ui/icon";
 import { PR_LINK_PLUGIN_ID, prLinkRpcContract, type ThreadPr } from "./prLinkContract";
 
 type KeyedQuery = (options: {
@@ -127,9 +128,16 @@ export function PullRequestBadge({ pullRequest }: { pullRequest: PluginSidebarPu
     <span
       aria-label={`${label} #${pullRequest.number}`}
       title={`#${pullRequest.number} · ${label.toLowerCase()}`}
-      className="shrink-0 tabular-nums"
+      className="inline-flex shrink-0 items-center gap-px tabular-nums"
     >
-      #{pullRequest.number}
+      {/* A merged PR swaps "#" for the merge glyph: still the subline's own
+          tone, but done work reads at a glance. */}
+      {pullRequest.state === "merged" ? (
+        <Icon name="GitMerge" aria-hidden className="size-[11px] shrink-0" />
+      ) : (
+        "#"
+      )}
+      {pullRequest.number}
     </span>
   );
 }
