@@ -115,15 +115,20 @@
   mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 12px), transparent);
   -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 12px), transparent);
 }
-[data-cursor-sidebar-root] [data-thread-row]:hover .cs-thread-title,
-[data-cursor-sidebar-root] [data-thread-row]:focus-within .cs-thread-title,
-[data-cursor-sidebar-root] [data-thread-row]:hover .cs-thread-info,
-[data-cursor-sidebar-root] [data-thread-row]:focus-within .cs-thread-info,
-[data-cursor-sidebar-root] [data-thread-row]:hover .cs-thread-activity,
-[data-cursor-sidebar-root] [data-thread-row]:focus-within .cs-thread-activity {
-  padding-right: 2.75rem;
-  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 2.75rem - 10px), transparent calc(100% - 2.75rem), transparent);
-  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 2.75rem - 10px), transparent calc(100% - 2.75rem), transparent);
+/* Only where those buttons exist: a touch pointer hides them (above), and a
+   tap or the touch that starts a scroll sets :hover/:focus-within, which would
+   re-wrap and re-truncate the row under the finger. */
+@media (hover: hover) and (pointer: fine) {
+  [data-cursor-sidebar-root] [data-thread-row]:hover .cs-thread-title,
+  [data-cursor-sidebar-root] [data-thread-row]:focus-within .cs-thread-title,
+  [data-cursor-sidebar-root] [data-thread-row]:hover .cs-thread-info,
+  [data-cursor-sidebar-root] [data-thread-row]:focus-within .cs-thread-info,
+  [data-cursor-sidebar-root] [data-thread-row]:hover .cs-thread-activity,
+  [data-cursor-sidebar-root] [data-thread-row]:focus-within .cs-thread-activity {
+    padding-right: 2.75rem;
+    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 2.75rem - 10px), transparent calc(100% - 2.75rem), transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 2.75rem - 10px), transparent calc(100% - 2.75rem), transparent);
+  }
 }
 
 /* The open thread's text reads brighter than its siblings, so the selection
