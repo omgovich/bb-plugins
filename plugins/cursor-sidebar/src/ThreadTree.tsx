@@ -954,11 +954,11 @@ function ThreadRow({
           data-reorder-kind="thread"
           data-reorder-scope={scope}
           className={cn(
-            "group/row relative flex items-center gap-1.5 rounded-md py-1 pl-3 pr-2",
-            // Every row is as tall as one carrying both lines (py-1 + 16.8px
+            "group/row relative flex items-center gap-1.5 rounded-md py-1.5 pl-3 pr-2",
+            // Every row is as tall as one carrying both lines (py-1.5 + 16.8px
             // title + 3px + 12.65px subline), so a row keeps its height as its
             // subline comes and goes.
-            "min-h-[41px] max-md:min-h-11 pointer-coarse:min-h-11",
+            "min-h-[45px] max-md:min-h-11 pointer-coarse:min-h-11",
             // The row is the drag surface, but it reads as a link: the title
             // inherits the hand so it never swaps in a caret.
             "cursor-pointer",
