@@ -48,8 +48,7 @@ import { RowContextMenu } from "./RowContextMenu";
 import {
   ThreadTrailingStatus,
 } from "./StatusSlot";
-import { hasStatusGlyph, isActivityIndicator } from "./StatusGlyph";
-import { isWorking } from "./activity";
+import { hasStatusGlyph } from "./StatusGlyph";
 import {
   CONVERSATION_PAGE_SIZE,
   DEFAULT_INACTIVE_CONVERSATIONS,
@@ -129,7 +128,6 @@ export interface TreeContext {
   /** A native, non-personal project's name, or null. */
   projectNameOf: (projectId: string) => string | null;
   /** What the chat is doing or last said, read off its timeline; null if unknown. */
-  activityOf: (threadId: string) => string | null;
   /** Open the dialog that attaches a PR stack to a chat's PR Diffs panel. */
   onAttachPullRequest: (threadId: string) => void;
   /** Open an environment's folder in the file manager of bb's own machine. */
@@ -957,10 +955,10 @@ function ThreadRow({
           data-reorder-scope={scope}
           className={cn(
             "group/row relative flex items-center gap-1.5 rounded-md py-1 pl-3 pr-2",
-            // Every row is as tall as one carrying all three lines (py-1 +
-            // 16.8px title + 3px + 12.65px subline + 3px + 11.5px activity), so
-            // a row keeps its height as its subline or activity comes and goes.
-            "min-h-[55px] max-md:min-h-11 pointer-coarse:min-h-11",
+            // Every row is as tall as one carrying both lines (py-1 + 16.8px
+            // title + 3px + 12.65px subline), so a row keeps its height as its
+            // subline comes and goes.
+            "min-h-[41px] max-md:min-h-11 pointer-coarse:min-h-11",
             // The row is the drag surface, but it reads as a link: the title
             // inherits the hand so it never swaps in a caret.
             "cursor-pointer",
@@ -1136,12 +1134,6 @@ function ThreadRow({
             tailMobile={sublineTailMobile}
             title={sublineTitle}
             pullRequest={pullRequest}
-          />
-          <ThreadActivityLine
-            text={ctx.activityOf(thread.id)}
-            // Same rule as the trailing spinner: a parent shimmers while any
-            // chat in its family works, even if it is only waiting on them.
-            live={exactStatus === "working" || isWorking(statusThread) || isActivityIndicator(statusThread.indicator)}
           />
           </div>
 
@@ -1329,21 +1321,3 @@ function ThreadSubline({
   );
 }
 
-/**
- * The chat's latest action or reply, quieter than the subline above it. While
- * the chat works a highlight sweeps across the text.
- */
-function ThreadActivityLine({ text, live }: { text: string | null; live: boolean }) {
-  if (text === null) return null;
-  return (
-    <span
-      className={cn(
-        "cs-thread-activity mt-[3px] block w-full min-w-0 truncate text-2xs leading-[1.15] text-sidebar-foreground/45",
-        live && "cs-thread-activity-live",
-      )}
-      title={text}
-    >
-      {text}
-    </span>
-  );
-}

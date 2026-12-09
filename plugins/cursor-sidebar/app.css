@@ -110,8 +110,7 @@
 /* Long titles fade into the timestamp at rest. On hover they reserve space
    for pin/archive (padding) so those icons are not sitting on the glyphs. */
 [data-cursor-sidebar-root] [data-thread-row] .cs-thread-title,
-[data-cursor-sidebar-root] [data-thread-row] .cs-thread-info,
-[data-cursor-sidebar-root] [data-thread-row] .cs-thread-activity {
+[data-cursor-sidebar-root] [data-thread-row] .cs-thread-info {
   mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 12px), transparent);
   -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 12px), transparent);
 }
@@ -122,9 +121,7 @@
   [data-cursor-sidebar-root] [data-thread-row]:hover .cs-thread-title,
   [data-cursor-sidebar-root] [data-thread-row]:focus-within .cs-thread-title,
   [data-cursor-sidebar-root] [data-thread-row]:hover .cs-thread-info,
-  [data-cursor-sidebar-root] [data-thread-row]:focus-within .cs-thread-info,
-  [data-cursor-sidebar-root] [data-thread-row]:hover .cs-thread-activity,
-  [data-cursor-sidebar-root] [data-thread-row]:focus-within .cs-thread-activity {
+  [data-cursor-sidebar-root] [data-thread-row]:focus-within .cs-thread-info {
     padding-right: 2.75rem;
     mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 2.75rem - 10px), transparent calc(100% - 2.75rem), transparent);
     -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 2.75rem - 10px), transparent calc(100% - 2.75rem), transparent);
@@ -432,37 +429,6 @@
 /* Unread is blue regardless of theme accent, so it never reads as a status. */
 .cs-unread-dot {
   background-color: oklch(0.62 0.19 255);
-}
-
-/* A working chat's activity line shimmers: a brighter band sweeps across the
-   muted text, painted through the glyphs with background-clip. The ellipsis is
-   text too, so it shimmers with the rest. */
-.cs-thread-activity-live {
-  color: transparent;
-  background-image: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--sidebar-foreground) 45%, transparent) 0%,
-    color-mix(in oklab, var(--sidebar-foreground) 45%, transparent) 35%,
-    color-mix(in oklab, var(--sidebar-foreground) 95%, transparent) 50%,
-    color-mix(in oklab, var(--sidebar-foreground) 45%, transparent) 65%,
-    color-mix(in oklab, var(--sidebar-foreground) 45%, transparent) 100%
-  );
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: cs-activity-shimmer 2.2s linear infinite;
-}
-@keyframes cs-activity-shimmer {
-  from { background-position: 100% 0; }
-  /* The band crosses the line in about half the cycle, then rests offstage. */
-  to { background-position: -50% 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cs-thread-activity-live {
-    animation: none;
-    color: color-mix(in oklab, var(--sidebar-foreground) 60%, transparent);
-    background-image: none;
-  }
 }
 
 /* bb sets no font smoothing, so macOS Chromium draws light-on-dark Inter with

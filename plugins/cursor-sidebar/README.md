@@ -5,13 +5,13 @@ status, environment or date.
 
 This is a fork of [wy3z/bb-plugin-cursor-sidebar](https://github.com/wy3z/bb-plugin-cursor-sidebar).
 On top of it: each row shows its project icon, a subline with project, PR and
-branch, a status on the right (time, unread dot or spinner) and a live line of
-what the thread is doing while it works; the thread's PR comes from PR Linker and
+branch, and a status on the right (time, unread dot or spinner); the thread's
+PR comes from PR Linker and
 can be attached from the context menu, which also has Open PR and Open in
 Finder.
 
 <p>
-  <img src="docs/screenshots/rows.png" width="320" alt="Rows from three projects with their icons, a project/PR/branch subline, a nested child thread, an activity line and unread dots">
+  <img src="docs/screenshots/rows.png" width="320" alt="Rows from three projects with their icons, a project/PR/branch subline, a nested child thread and unread dots">
   <img src="docs/screenshots/row-menu.png" width="262" alt="Row menu with Open in Finder, Open PR and Attach PR">
 </p>
 

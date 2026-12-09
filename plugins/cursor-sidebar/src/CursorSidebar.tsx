@@ -57,7 +57,6 @@ import { useWorkspaces } from "./useWorkspaces";
 import { useWorkspaceNesting } from "./workspace-tabs";
 import { usePrimaryHost } from "./usePrimaryHost";
 import { useProjectIcons } from "./useProjectIcons";
-import { useThreadActivity, wantsActivityLine } from "./useThreadActivity";
 import { ProjectIconPicker } from "./ProjectIconPicker";
 import type { ProjectIcon } from "./project-icons";
 import { DeleteProjectDialog } from "./DeleteProjectDialog";
@@ -276,8 +275,6 @@ export function CursorSidebar({ activeThreadId, onNavigate }: PluginThreadListPr
     }
     return map;
   }, [visible]);
-  const activityThreads = useMemo(() => visible.filter(wantsActivityLine), [visible]);
-  const activityLines = useThreadActivity(activityThreads);
   const expandedParents = useMemo<ReadonlySet<string>>(() => {
     const open = new Set<string>();
     for (const [id, descendants] of descendantsById) {
@@ -962,10 +959,6 @@ export function CursorSidebar({ activeThreadId, onNavigate }: PluginThreadListPr
       view,
       projectIconOf: projectIcons.iconFor,
       projectNameOf: (projectId: string) => projectNames.get(projectId) ?? null,
-      activityOf: (threadId: string) => {
-        const thread = visibleById.get(threadId);
-        return thread !== undefined && wantsActivityLine(thread) ? activityLines.get(threadId) ?? null : null;
-      },
       onAttachPullRequest: setAttachingPrThreadId,
       onRevealWorkspace: (environmentId: string) => {
         void rpc.call("revealWorkspace", { environmentId }).then(
@@ -1009,7 +1002,6 @@ export function CursorSidebar({ activeThreadId, onNavigate }: PluginThreadListPr
       projectIcons.iconFor,
       projectNames,
       rpc,
-      activityLines,
     ],
   );
 

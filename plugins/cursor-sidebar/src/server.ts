@@ -18,7 +18,6 @@ import {
   THREAD_SECTIONS_CHANNEL,
 } from "./channels";
 import { registerIconCli } from "./icon-cli";
-import { describeActivity, type ActivityRow } from "./thread-activity";
 import { coerceSidebarView } from "./sidebar-view";
 
 const migrations = [
@@ -170,12 +169,6 @@ export const cursorSidebarRpcContract = defineRpcContract({
   primaryHost: {
     input: z.object({}),
     output: z.object({ hostId: z.string().nullable() }),
-  },
-  listActivity: {
-    input: z.object({ threadIds: z.array(z.string().min(1)).max(100) }),
-    output: z.object({
-      threads: z.array(z.object({ threadId: z.string(), text: z.string().nullable() })),
-    }),
   },
   revealWorkspace: {
     input: z.object({ environmentId: z.string().trim().min(1) }),
@@ -405,27 +398,6 @@ export default function plugin(bb: BbPluginApi) {
     async primaryHost() {
       const config = await bb.sdk.system.config();
       return { hostId: config.primaryHostId };
-    },
-    // Reads only each chat's newest turn; a chat whose timeline cannot be read
-    // simply has no line.
-    async listActivity({ threadIds }) {
-      const ids = [...new Set(threadIds)];
-      const threads: Array<{ threadId: string; text: string | null }> = [];
-      for (let index = 0; index < ids.length; index += 8) {
-        threads.push(
-          ...(await Promise.all(
-            ids.slice(index, index + 8).map(async (threadId) => {
-              try {
-                const timeline = await bb.sdk.threads.timeline({ threadId, segmentLimit: "1" });
-                return { threadId, text: describeActivity(timeline.rows as readonly ActivityRow[]) };
-              } catch {
-                return { threadId, text: null };
-              }
-            }),
-          )),
-        );
-      }
-      return { threads };
     },
     // Opens an environment's folder in the file manager of the machine bb runs
     // on. The client names an environment, never a path, and only one that

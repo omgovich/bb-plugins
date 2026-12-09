@@ -9,7 +9,7 @@ folder under `plugins/` and installs on its own.
 
 | Plugin | What it does |
 | --- | --- |
-| [Omgovich Sidebar](plugins/cursor-sidebar) | A replacement for bb's thread list. Each thread shows its project icon, PR and branch, a live line of what the agent is doing, and whether it is working or unread; child threads nest under their parent |
+| [Omgovich Sidebar](plugins/cursor-sidebar) | A replacement for bb's thread list. Each thread shows its project icon, PR and branch, and whether it is working or unread; child threads nest under their parent |
 | [Omgovich PR Linker](plugins/pr-link) | Remembers which pull request each thread is about. It finds the PR from the thread's branch, or you attach one by hand when the branch does not tell (a review thread, someone else's PR). Sidebar, Diffs and PR Review show that PR |
 | [Omgovich PR Peek](plugins/pr-peek) | Hover a link to a GitHub PR anywhere in bb and see its title, state, author and size in a tooltip |
 | [Omgovich Diffs](plugins/pr-stack-diff) | A PR Diffs tab beside the thread for reviewing the agent's work: every PR of a stack, each against its parent, with Viewed marks and line comments sent back to the agent |
