@@ -7,8 +7,9 @@ This is a fork of [wy3z/bb-plugin-cursor-sidebar](https://github.com/wy3z/bb-plu
 On top of it: each row shows its project icon, a subline with project, PR and
 branch, and a status on the right (time, unread dot or spinner); the thread's
 PR comes from PR Linker and
-can be attached from the context menu, which also has Open PR and Open in
-Finder.
+can be attached from the context menu, which also has Open PR, Open in
+Finder and, when bb's Account Pooler is on, Leave pool / Join pool (the
+thread then uses this machine's own login, or pooled accounts again).
 
 <p>
   <img src="docs/screenshots/rows.png" width="320" alt="Rows from three projects with their icons, a project/PR/branch subline, a nested child thread and unread dots">

@@ -11,6 +11,8 @@ export function RowContextMenu({
   onRevealWorkspace,
   onOpenPullRequest,
   onAttachPullRequest,
+  poolBypassed,
+  onSetPoolBypass,
   onOpen,
   onToggleChildren,
   expanded,
@@ -29,6 +31,9 @@ export function RowContextMenu({
   onOpenPullRequest?: () => void;
   /** Opens the dialog that picks the PR stack the PR Diffs panel shows. */
   onAttachPullRequest?: () => void;
+  /** Whether the thread is out of the Account Pooler; null or absent when the pooler is off. */
+  poolBypassed?: boolean | null;
+  onSetPoolBypass?: (bypassed: boolean) => void;
   onOpen?: () => void;
   onToggleChildren?: () => void;
   expanded?: boolean;
@@ -49,6 +54,13 @@ export function RowContextMenu({
   if (onRevealWorkspace) actions.push({ label: "Open in Finder", run: onRevealWorkspace });
   if (onOpenPullRequest) actions.push({ label: "Open PR", run: onOpenPullRequest });
   if (onAttachPullRequest) actions.push({ label: "Attach PR…", run: onAttachPullRequest });
+  if (onSetPoolBypass && poolBypassed !== null && poolBypassed !== undefined) {
+    actions.push(
+      poolBypassed
+        ? { label: "Join pool", run: () => onSetPoolBypass(false) }
+        : { label: "Leave pool", run: () => onSetPoolBypass(true) },
+    );
+  }
   if (onRename) actions.push({ label: "Rename", run: onRename });
   if (onToggleChildren) actions.push({ label: expanded ? "Collapse children" : "Expand children", run: onToggleChildren });
   actions.push({ label: thread.isUnread ? "Mark read" : "Mark unread", run: () => void native.setRead(thread.id, thread.isUnread), separatorBefore: true });

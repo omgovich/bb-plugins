@@ -243,6 +243,23 @@ export function CursorSidebar({ activeThreadId, onNavigate }: PluginThreadListPr
   );
   const [renamingFolderId, setRenamingFolderId] = useState<string | null>(null);
   const [attachingPrThreadId, setAttachingPrThreadId] = useState<string | null>(null);
+  // The Account Pooler and the threads this sidebar took out of it. Re-read on
+  // a slow beat so turning the pooler on or off shows up without a reload.
+  const [pool, setPool] = useState<{ available: boolean; bypassed: ReadonlySet<string> }>({
+    available: false,
+    bypassed: new Set(),
+  });
+  const loadPool = useCallback(() => {
+    rpc.call("poolState", {}).then(
+      (next) => setPool({ available: next.available, bypassed: new Set(next.bypassed) }),
+      () => undefined,
+    );
+  }, [rpc]);
+  useEffect(() => {
+    loadPool();
+    const timer = window.setInterval(loadPool, 60_000);
+    return () => window.clearInterval(timer);
+  }, [loadPool]);
   const [deletingFolderId, setDeletingFolderId] = useState<string | null>(null);
   const [deletingProject, setDeletingProject] = useState<{ id: string; name: string; chats: number } | null>(null);
   const [iconPicker, setIconPicker] = useState<{ projectId: string; name: string; anchor: HTMLElement } | null>(null);
@@ -960,6 +977,24 @@ export function CursorSidebar({ activeThreadId, onNavigate }: PluginThreadListPr
       projectIconOf: projectIcons.iconFor,
       projectNameOf: (projectId: string) => projectNames.get(projectId) ?? null,
       onAttachPullRequest: setAttachingPrThreadId,
+      poolBypassedOf: (threadId: string) => (pool.available ? pool.bypassed.has(threadId) : null),
+      onSetPoolBypass: (threadId: string, bypassed: boolean) => {
+        void rpc.call("setPoolBypass", { threadId, bypassed }).then(
+          (result) => {
+            if (!result.ok) {
+              toast.error(result.message || "Account Pooler did not take the change.");
+              return;
+            }
+            toast.success(
+              bypassed
+                ? "Left the pool: next turn uses this Mac's login."
+                : "Joined the pool: next turn uses pooled accounts.",
+            );
+            loadPool();
+          },
+          () => toast.error("Account Pooler did not take the change."),
+        );
+      },
       onRevealWorkspace: (environmentId: string) => {
         void rpc.call("revealWorkspace", { environmentId }).then(
           (result) => {
@@ -1002,6 +1037,8 @@ export function CursorSidebar({ activeThreadId, onNavigate }: PluginThreadListPr
       projectIcons.iconFor,
       projectNames,
       rpc,
+      pool,
+      loadPool,
     ],
   );
 

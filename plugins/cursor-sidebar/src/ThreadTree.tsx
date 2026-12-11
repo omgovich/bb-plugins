@@ -127,11 +127,14 @@ export interface TreeContext {
   projectIconOf: (projectId: string) => ProjectIcon | null;
   /** A native, non-personal project's name, or null. */
   projectNameOf: (projectId: string) => string | null;
-  /** What the chat is doing or last said, read off its timeline; null if unknown. */
   /** Open the dialog that attaches a PR stack to a chat's PR Diffs panel. */
   onAttachPullRequest: (threadId: string) => void;
   /** Open an environment's folder in the file manager of bb's own machine. */
   onRevealWorkspace: (environmentId: string) => void;
+  /** Whether a thread was taken out of the Account Pooler; null when the pooler is off. */
+  poolBypassedOf: (threadId: string) => boolean | null;
+  /** Take a thread out of the Account Pooler, or put it back. */
+  onSetPoolBypass: (threadId: string, bypassed: boolean) => void;
   /**
    * Strongest status over a row's rendered subtree, or undefined. Drawn when
    * the native indicator is silent.
@@ -935,6 +938,8 @@ function ThreadRow({
         onRename={() => setIsRenaming(true)}
         onRevealWorkspace={revealEnvironmentId !== null ? () => ctx.onRevealWorkspace(revealEnvironmentId) : undefined}
         onAttachPullRequest={() => ctx.onAttachPullRequest(thread.id)}
+        poolBypassed={ctx.poolBypassedOf(thread.id)}
+        onSetPoolBypass={(bypassed) => ctx.onSetPoolBypass(thread.id, bypassed)}
         onOpen={() => ctx.onNavigate()}
         swipeDisabled={isRenaming}
         onReorderStart={

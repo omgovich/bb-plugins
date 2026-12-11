@@ -57,6 +57,12 @@ const migrations = [
      icon        TEXT NOT NULL,
      updated_at  INTEGER
    )`,
+  // Threads this sidebar took out of the Account Pooler. The pooler keeps its
+  // own record privately, so the sidebar remembers what it set.
+  `CREATE TABLE IF NOT EXISTS pool_bypass (
+     thread_id   TEXT PRIMARY KEY,
+     updated_at  INTEGER NOT NULL
+   )`,
 ];
 
 const scopeSchema = z.string().trim().min(1).max(400);
@@ -123,20 +129,41 @@ interface WorkspaceTabsSdk {
   };
 }
 
-let workspacesCheck: { at: number; running: boolean } | null = null;
+const pluginChecks = new Map<string, { at: number; running: boolean }>();
 
-async function workspacesPluginRunning(sdk: WorkspaceTabsSdk): Promise<boolean> {
-  if (workspacesCheck && Date.now() - workspacesCheck.at < WORKSPACES_CHECK_MS) return workspacesCheck.running;
+/** Whether another plugin is installed, enabled and running; cached briefly. */
+async function pluginRunning(sdk: WorkspaceTabsSdk, pluginId: string): Promise<boolean> {
+  const cached = pluginChecks.get(pluginId);
+  if (cached && Date.now() - cached.at < WORKSPACES_CHECK_MS) return cached.running;
   let running = false;
   try {
     const result = await sdk.plugins?.list?.();
-    const plugin = result?.plugins.find((entry) => entry.id === WORKSPACES_PLUGIN_ID);
+    const plugin = result?.plugins.find((entry) => entry.id === pluginId);
     running = plugin !== undefined && plugin.enabled && (plugin.status === undefined || plugin.status === "running");
   } catch {
     running = false;
   }
-  workspacesCheck = { at: Date.now(), running };
+  pluginChecks.set(pluginId, { at: Date.now(), running });
   return running;
+}
+
+const workspacesPluginRunning = (sdk: WorkspaceTabsSdk) => pluginRunning(sdk, WORKSPACES_PLUGIN_ID);
+
+const ACCOUNT_POOL_PLUGIN_ID = "account-pool";
+
+/** Runs the bb CLI, which may not be on the bb server's PATH. */
+async function runBb(args: string[]): Promise<{ ok: boolean; output: string }> {
+  const candidates = [process.env.BB_CLI, `${process.env.HOME}/.bb/bin/bb`, "bb"].filter(Boolean) as string[];
+  for (const bin of candidates) {
+    const result = await new Promise<{ ok: boolean; output: string; missing: boolean }>((resolve) => {
+      execFile(bin, args, { timeout: 30_000 }, (error, stdout, stderr) => {
+        const missing = (error as NodeJS.ErrnoException | null)?.code === "ENOENT";
+        resolve({ ok: error === null, output: (error === null ? stdout : stderr || stdout || String(error)).trim(), missing });
+      });
+    });
+    if (!result.missing) return { ok: result.ok, output: result.output };
+  }
+  return { ok: false, output: "The bb command was not found." };
 }
 
 export const cursorSidebarRpcContract = defineRpcContract({
@@ -169,6 +196,14 @@ export const cursorSidebarRpcContract = defineRpcContract({
   primaryHost: {
     input: z.object({}),
     output: z.object({ hostId: z.string().nullable() }),
+  },
+  poolState: {
+    input: z.object({}),
+    output: z.object({ available: z.boolean(), bypassed: z.array(z.string()) }),
+  },
+  setPoolBypass: {
+    input: z.object({ threadId: z.string().trim().min(1), bypassed: z.boolean() }),
+    output: z.object({ ok: z.boolean(), message: z.string() }),
   },
   revealWorkspace: {
     input: z.object({ environmentId: z.string().trim().min(1) }),
@@ -394,6 +429,33 @@ export default function plugin(bb: BbPluginApi) {
       } catch {
         return { available: false, threads: [] };
       }
+    },
+    // Whether the Account Pooler is on, and which threads this sidebar took
+    // out of it.
+    async poolState() {
+      const available = await pluginRunning(bb.sdk as unknown as WorkspaceTabsSdk, ACCOUNT_POOL_PLUGIN_ID);
+      const rows = db.prepare(`SELECT thread_id FROM pool_bypass`).all() as Array<{ thread_id: string }>;
+      return { available, bypassed: rows.map((row) => row.thread_id) };
+    },
+    // Takes a thread out of the pool (it then uses this machine's own login)
+    // or puts it back, through the pooler's own CLI.
+    async setPoolBypass({ threadId, bypassed }) {
+      const result = await runBb(["pool", "bypass", threadId, ...(bypassed ? [] : ["--off"]), "--json"]);
+      if (!result.ok) {
+        let message = result.output;
+        try {
+          message = (JSON.parse(result.output) as { error?: { message?: string } }).error?.message ?? message;
+        } catch {
+          // Plain-text failure: keep it as is.
+        }
+        return { ok: false, message };
+      }
+      if (bypassed) {
+        db.prepare(`INSERT INTO pool_bypass (thread_id, updated_at) VALUES (?, ?) ON CONFLICT(thread_id) DO UPDATE SET updated_at = excluded.updated_at`).run(threadId, Date.now());
+      } else {
+        db.prepare(`DELETE FROM pool_bypass WHERE thread_id = ?`).run(threadId);
+      }
+      return { ok: true, message: "" };
     },
     async primaryHost() {
       const config = await bb.sdk.system.config();
